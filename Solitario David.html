@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Solitario</title>
+        <style>
+            body{font-family:Arial, sans-serif;text-align:center;background-color:rgb(4, 39, 4);}
+            .titulo{font-size:70px;border:20px;border-radius:10px;padding:10px;color:rgb(50, 252, 50)}
+            .tablero{display:flex;flex-direction:column; justify-content: center;}
+            .tablero-arriba{border:20px;width:1000px;background-color: rgb(4, 39, 4);border-radius:10px;padding:200px;margin-left:5px;display:flex;flex-direction:row;justify-content:right;gap:20px;margin-left: 200px;}
+            .tablero-abajo{display:flex;justify-content: center;gap:10px;}
+            .casa{border:5px solid white;border-radius:10px;padding:40px;height:110px;width:110px;}
+            .mazo{border:5px solid white; border-radius:10px;padding:50px;margin-bottom:100px;height:90px;width:90px;}
+            .descarte{border:5px solid white;border-radius:10px;padding:50px;height:90px;width:90px;}
+            .columna{border:5px solid white;border-radius:10px;padding:10px;display:flex;margin-top:-60px;justify-content: center;flex-direction:column;width:120px;padding:70px;margin-bottom: 200px;text-align: left;}
+            #iniciar{cursor:pointer;background-color: rgb(40, 252, 40);color:rgb(7, 73, 7);border:20px;border-radius:10px;padding:10px;font-size:30px;}
+            #iniciar:hover{background-color:rgb(7, 61, 7)}
+            .carta_solitario{background-color: white;color:black;border:5px;border-radius:10px;margin-top:-25px;padding:30px;}
+            .carta_abajo{background-color: red;border:5px solid white;border-radius:10px;padding:20px;}
+            .carta_mazo{background-color:white;color:black;border:5px;border-radius:10px;margin-top:-25px;padding:20px;}
+        </style>
+    </head>
+    <body>
+        <h1 class="titulo">EL SOLITARIO</h1>
+        <div>
+            <button id="iniciar" onclick="empezar()" onclick="pintarTablero()">Empezar</button>
+        </div>
+        <div class="tablero">
+        <div class="tablero-arriba">
+            <div class="casa"></div>
+            <div class="casa"></div>
+            <div class="casa"></div>
+            <div class="casa"></div>
+            <div class="mazo" id="mazo_robot" onclick="robarCarta()"></div>
+            <div class="descarte" id="descarte_robot"></div>
+         </div>
+        <div class="tablero-abajo">
+            <div class="columna" id="columna1"></div>
+            <div class="columna" id="columna2"></div>
+            <div class="columna" id="columna3"></div>
+            <div class="columna" id="columna4"></div>
+            <div class="columna" id="columna5"></div>
+            <div class="columna" id="columna6"></div>
+            <div class="columna" id="columna7"></div>
+        </div> 
+        
+        
+    </body>
+    <script>
+        let valores=["As",2,3,4,5,6,7,8,9,10,"Sota","Caballo","Rey"]
+        let palos=["♠","♥","♦","♣"]
+        let mazo=[]
+        for(let i=0;i<palos.length;i++)
+        {console.log(palos[i])
+        for(let j=0;j<valores.length;j++)
+        {console.log(valores[j])
+         mazo.push([palos[i],valores[j]])}}
+         for(let i=0;i<mazo.length;i++)
+         {let aleatorio=Math.floor(Math.random()*mazo.length)
+          let temporal=mazo[i]
+          mazo[i]=mazo[aleatorio]
+          mazo[aleatorio]=temporal}
+        let columna1=[]
+        let columna2=[] 
+        let columna3=[]
+        let columna4=[] 
+        let columna5=[]
+        let columna6=[]
+        let columna7=[]
+        let columna=[columna1,columna2,columna3,columna4,columna5,columna6,columna7]
+        let cartaSeleccionada=null
+        for(let i=0;i<columna.length;i++)
+        {for(let j=0;j<i+1;j++)
+        {let carta=mazo.pop()
+            boca_arriba=(j===i)
+            carta.push(boca_arriba) 
+            columna[i].push(carta)}}
+         function obtenerValor(nombre)
+         {if (nombre==="As") return 1
+          if(nombre==="Sota") return 12
+          if(nombre==="Caballo") return 13
+          if(nombre==="Rey")return 14
+          return Number(nombre);
+         }   
+         function empezar()
+         {for(let i=0;i<columna.length;i++)
+            {console.log(columna[i])
+                document.getElementById("columna"+(i+1)).textContent=""
+                for(let j=0;j<i+1;j++)
+                {console.log(columna[i][j])
+                boca_arriba=(j===i) 
+                boca_abajo=(j!==i)
+                let carta=document.createElement("div")
+                if(boca_arriba)
+                {carta.className="carta_solitario"}
+                else if(boca_abajo)
+                {carta.className="carta_abajo"}
+                carta.addEventListener("click",function(evento){if(cartaSeleccionada===null)
+                    {cartaSeleccionada={columna:i,posicion:j}}
+                else{
+                if(cartaSeleccionada!==null){ 
+                 if(columna[i].length==0){
+                let cartaMovida;    
+                if(cartaSeleccionada.columna===undefined){
+                cartaMovida=[cartaSeleccionada]
+                columna[i].push(...cartaMovida)
+                cartaSeleccionada=null}
+                else{cartaMovida=columna[cartaSeleccionada.columna].splice(cartaSeleccionada.posicion)
+                  columna[i].push(...cartaMovida)
+                  if (columna[cartaSeleccionada.columna].length>0){
+                  columna[cartaSeleccionada.columna][columna[cartaSeleccionada.columna].length-1][2]=true}
+                  console.log(cartaSeleccionada.columna,cartaSeleccionada.posicion,i,j)
+                cartaSeleccionada=null
+                pintarTablero()}}
+                else if ( cartaSeleccionada!==undefined && obtenerValor(columna[i][[columna[i].length-1][1]])==obtenerValor(columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][1]+1) && (columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♥" || columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♦") && (columna[i][columna[i].length-1][0]==="♠" ||columna[i][columna[i].length-1][0]==="♣")||
+                (columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♠" || columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♣")&&(columna[i][columna[i].length-1][0]==="♥" || columna[i][columna[i].length-1][0]==="♦"))
+                {if(cartaSeleccionada.columna===undefined){
+                let cartaMovida=[cartaSeleccionada]
+                columna[i].push(...cartaMovida)
+                cartaSeleccionada=null}
+                else{
+                    let cartaMovida=columna[cartaSeleccionada.columna].splice(cartaSeleccionada.posicion)
+                  columna[i].push(...cartaMovida)
+                  if(columna[cartaSeleccionada.columna].length>0){
+                  columna[cartaSeleccionada.columna][columna[cartaSeleccionada.columna].length-1][2]=true}
+                  console.log(cartaSeleccionada.columna,cartaSeleccionada.posicion,i,j)
+                cartaSeleccionada=null
+                pintarTablero()}
+                }
+                else
+                {console.log("Movimiento no válido")
+                cartaSeleccionada=null   
+                }}
+                }})
+                 
+                if(boca_arriba)
+                 {carta.textContent=columna[i][j][0]+" "+columna[i][j][1]}
+                 if(boca_abajo)
+                 {carta.textContent=""} 
+                 document.getElementById("columna"+(i+1)).appendChild(carta) 
+                }
+            }}
+            function robarCarta()
+            {document.getElementById("descarte_robot").textContent=""
+            let carta=document.createElement("div")
+            carta.className="carta_mazo"
+            
+            if(mazo.length>0){
+            let cartaRobada=mazo.pop()
+             carta.textContent=cartaRobada[0]+" "+cartaRobada[1]
+             document.getElementById("descarte_robot").appendChild(carta)
+            carta.addEventListener("click",function(evento)
+            {cartaSeleccionada=cartaRobada})}
+             else
+             {alert("No quedan cartas en el mazo");return}
+             
+             }
+            function pintarTablero()
+            {for(let i=0;i<columna.length;i++)
+            {document.getElementById("columna"+(i+1)).textContent=""
+             for(let j=0;j<columna[i].length;j++)
+             {let carta=document.createElement("div")
+              carta.className="carta_solitario"
+              boca_arriba=(columna[i].length-1)===j
+              boca_abajo=(columna[i].length-1)!==j
+              if(boca_arriba){
+              carta.textContent=columna[i][j][0]+" "+columna[i][j][1]
+                carta.className="carta_solitario"}
+              else
+              {carta.textContent=""
+                carta.className="carta_abajo"}
+              document.getElementById("columna"+(i+1)).appendChild(carta)
+             carta.addEventListener("click",function(evento){if(cartaSeleccionada===null)
+                    {cartaSeleccionada={columna:i,posicion:j}}
+                else{
+                if(cartaSeleccionada!==null){ 
+                 if(columna[i].length==0){
+                let cartaMovida;
+                if(cartaSeleccionada.columna==undefined){   
+                 cartaMovida=[cartaSeleccionada]
+                columna[i].push(...cartaMovida)
+                cartaSeleccionada=null
+                pintarTablero()}else{
+                if(obtenerValor(columna[i][columna[i].length-1][1])==obtenerValor([cartaSeleccionada.columna][cartaSeleccionada.posicion][1]+1) && (columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♥" || columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♦") && (columna[i][columna[i].length-1][0]==="♠" ||columna[i][columna[i].length-1][0]==="♣")||
+                (columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♠" || columna[cartaSeleccionada.columna][cartaSeleccionada.posicion][0]==="♣")&&(columna[i][columna[i].length-1][0]==="♥" || columna[i][columna[i].length-1][0]==="♦"))
+               {let cartaMovida=[cartaSeleccionada]
+                columna[i].push(...cartaMovida)
+                cartaSeleccionada=null
+                pintarTablero()
+                cartaMovida=columna[cartaSeleccionada.columna].splice(cartaSeleccionada.posicion)
+                  columna[i].push(...cartaMovida)
+                  if(columna[cartaSeleccionada.columna].length>0){
+                  columna[cartaSeleccionada.columna][columna[cartaSeleccionada.columna].length-1][2]=true}
+                  console.log(cartaSeleccionada.columna,cartaSeleccionada.posicion,i,j)
+                cartaSeleccionada=null
+                pintarTablero()
+                  }
+                else
+                {console.log("Movimiento no válido")
+                cartaSeleccionada=null}
+             }}}}})}}}   
+                
+        </script>
+</html>
